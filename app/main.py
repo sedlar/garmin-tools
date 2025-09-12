@@ -72,7 +72,7 @@ def format_distance(distance_meters):
     """Format distance from meters to a readable format."""
     if distance_meters is None:
         return "N/A"
-    
+
     # Convert to kilometers if >= 1000m
     if distance_meters >= 1000:
         return f"{distance_meters / 1000:.2f} km"
@@ -84,11 +84,11 @@ def format_duration(duration_seconds):
     """Format duration from seconds to HH:MM:SS format."""
     if duration_seconds is None:
         return "N/A"
-    
+
     hours = int(duration_seconds // 3600)
     minutes = int((duration_seconds % 3600) // 60)
     seconds = int(duration_seconds % 60)
-    
+
     if hours > 0:
         return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
     else:
@@ -101,11 +101,11 @@ def print_activity_info(act):
     act_name = act["activityName"]
     act_start_local_time = parse_datetime(act["startTimeLocal"])
     current_privacy = act["privacy"]["typeKey"]
-    
+
     # Get distance and duration
     distance = act.get("distance")  # in meters
     duration = act.get("duration")  # in seconds
-    
+
     print(f"\n--- Activity Info ---")
     print(f"Name: {act_name}")
     print(f"Type: {act_type}")
@@ -118,14 +118,14 @@ def print_activity_info(act):
 def ask_for_confirmation(act_type, act_name, current_privacy, desired_privacy):
     """Ask user for confirmation before updating privacy settings."""
     print(f"Privacy change needed: {current_privacy} → {desired_privacy}")
-    
+
     while True:
         response = input("Update privacy settings? (y/n/q to quit): ").lower().strip()
-        if response in ['y', 'yes']:
+        if response in ["y", "yes"]:
             return True
-        elif response in ['n', 'no']:
+        elif response in ["n", "no"]:
             return False
-        elif response in ['q', 'quit']:
+        elif response in ["q", "quit"]:
             print("Quitting...")
             exit(0)
         else:
@@ -138,13 +138,13 @@ def main():
     since_datetime = get_since_datetime()
     print(f"Processing activities since {since_datetime}")
     activities = list(get_activities(api, since_datetime))
-    
+
     if not activities:
         print("No new activities found.")
         return
-        
+
     print(f"Found {len(activities)} activities to process.\n")
-    
+
     lastest_activity_start_time = None
     updated_count = 0
     skipped_count = 0
