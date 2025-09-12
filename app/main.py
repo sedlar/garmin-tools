@@ -68,13 +68,86 @@ def get_activities(api, since_datetime, limit=10):
         offset += limit
 
 
+def format_distance(distance_meters):
+    """Format distance from meters to a readable format."""
+    if distance_meters is None:
+        return "N/A"
+    
+    # Convert to kilometers if >= 1000m
+    if distance_meters >= 1000:
+        return f"{distance_meters / 1000:.2f} km"
+    else:
+        return f"{distance_meters:.0f} m"
+
+
+def format_duration(duration_seconds):
+    """Format duration from seconds to HH:MM:SS format."""
+    if duration_seconds is None:
+        return "N/A"
+    
+    hours = int(duration_seconds // 3600)
+    minutes = int((duration_seconds % 3600) // 60)
+    seconds = int(duration_seconds % 60)
+    
+    if hours > 0:
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+    else:
+        return f"{minutes:02d}:{seconds:02d}"
+
+
+def print_activity_info(act):
+    """Print basic information about an activity."""
+    act_type = act["activityType"]["typeKey"]
+    act_name = act["activityName"]
+    act_start_local_time = parse_datetime(act["startTimeLocal"])
+    current_privacy = act["privacy"]["typeKey"]
+    
+    # Get distance and duration
+    distance = act.get("distance")  # in meters
+    duration = act.get("duration")  # in seconds
+    
+    print(f"\n--- Activity Info ---")
+    print(f"Name: {act_name}")
+    print(f"Type: {act_type}")
+    print(f"Start Time: {act_start_local_time}")
+    print(f"Distance: {format_distance(distance)}")
+    print(f"Duration: {format_duration(duration)}")
+    print(f"Current Privacy: {current_privacy}")
+
+
+def ask_for_confirmation(act_type, act_name, current_privacy, desired_privacy):
+    """Ask user for confirmation before updating privacy settings."""
+    print(f"Privacy change needed: {current_privacy} → {desired_privacy}")
+    
+    while True:
+        response = input("Update privacy settings? (y/n/q to quit): ").lower().strip()
+        if response in ['y', 'yes']:
+            return True
+        elif response in ['n', 'no']:
+            return False
+        elif response in ['q', 'quit']:
+            print("Quitting...")
+            exit(0)
+        else:
+            print("Please enter 'y' for yes, 'n' for no, or 'q' to quit")
+
+
 def main():
     api = init_api()
 
     since_datetime = get_since_datetime()
     print(f"Processing activities since {since_datetime}")
-    activities = get_activities(api, since_datetime)
+    activities = list(get_activities(api, since_datetime))
+    
+    if not activities:
+        print("No new activities found.")
+        return
+        
+    print(f"Found {len(activities)} activities to process.\n")
+    
     lastest_activity_start_time = None
+    updated_count = 0
+    skipped_count = 0
 
     for act in activities:
         act_type = act["activityType"]["typeKey"]
@@ -84,15 +157,33 @@ def main():
         act_id = act["activityId"]
         act_name = act["activityName"]
 
+        print_activity_info(act)
+
         desired_privacy = PRIVACY_RULES.get(act_type)
         if desired_privacy:
             current_privacy = act["privacy"]["typeKey"]
             if desired_privacy != current_privacy:
-                print(f"Updating activity {act_type}: {act_name} ({act_id}) to {desired_privacy}")
-                api.set_activity_privacy(act_id, desired_privacy.lower())
+                if ask_for_confirmation(act_type, act_name, current_privacy, desired_privacy):
+                    print(f"Updating privacy to {desired_privacy}...")
+                    api.set_activity_privacy(act_id, desired_privacy.lower())
+                    updated_count += 1
+                    print("✓ Updated successfully")
+                else:
+                    print("✗ Skipped")
+                    skipped_count += 1
+            else:
+                print(f"✓ Privacy already set to {current_privacy} (no change needed)")
+        else:
+            print(f"ℹ No privacy rule defined for activity type '{act_type}'")
+
+    print(f"\n--- Summary ---")
+    print(f"Total activities processed: {len(activities)}")
+    print(f"Privacy settings updated: {updated_count}")
+    print(f"Activities skipped: {skipped_count}")
 
     if lastest_activity_start_time:
         set_since_datetime(lastest_activity_start_time)
+        print(f"Updated since_datetime to: {lastest_activity_start_time}")
 
 
 if __name__ == "__main__":
