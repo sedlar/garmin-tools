@@ -12,6 +12,7 @@ PRIVACY_RULES = {
     "cycling": "subscribers",
     "running": "subscribers",
     "hiking": "subscribers",
+    "lap_swimming": "subscribers",
 }
 
 SINCE_FILE = "./since_datetime.txt"
