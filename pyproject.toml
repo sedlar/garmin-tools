@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "garmin-tools"
+version = "0.1.0"
+description = "Automate Garmin Connect activity privacy settings"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Martin"}]
+requires-python = ">=3.13"
+dependencies = [
+    "garminconnect==0.2.28",
+    "black",
+]
+
+[project.scripts]
+garmin-sync = "app.main:main"
+
+[tool.black]
+line-length = 120
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

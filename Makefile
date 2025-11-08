@@ -1,5 +1,5 @@
 sync:
-	 export PYTHONPATH=`pwd` && python app/main.py
+	uv run garmin-sync
 
 black:
-	 black . -l 120
+	uv run black . -l 120

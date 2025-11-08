@@ -19,15 +19,10 @@ git clone <repository-url>
 cd garmin-tools
 ```
 
-2. Create and activate a virtual environment:
+2. Install [uv](https://docs.astral.sh/uv/) (if not already installed):
+3. Install dependencies and create virtual environment:
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
-
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
+uv sync
 ```
 
 ## Configuration
@@ -101,8 +96,10 @@ garmin-tools/
 │   ├── init_api.py      # Garmin Connect authentication
 │   ├── garmin.py        # Extended API functionality
 │   └── conf.py          # Configuration management
-├── requirements.txt     # Python dependencies
+├── pyproject.toml       # Project metadata and dependencies
+├── uv.lock              # Lock file for reproducible installs
 ├── Makefile            # Build commands
+├── .python-version     # Python version specification
 ├── since_datetime.txt  # Last processed activity timestamp
 └── CLAUDE.md          # Development instructions
 ```

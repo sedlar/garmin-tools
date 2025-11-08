@@ -4,9 +4,6 @@ import datetime
 
 from app.init_api import init_api
 
-USERNAME = "your@email.com"
-PASSWORD = "your_password"
-
 # Rules per activity type
 PRIVACY_RULES = {
     "cycling": "subscribers",

@@ -20,11 +20,14 @@ This is a Python tool for automating Garmin Connect activity privacy settings. I
 # Run the sync tool (main command)
 make sync
 
-# Install dependencies
-pip install -r requirements.txt
+# Install dependencies and sync virtual environment
+uv sync
 
-# Activate virtual environment (if needed)
-source .venv/bin/activate
+# Format code with black
+make black
+
+# Run commands in the project environment
+uv run <command>
 ```
 
 ## Authentication Flow
@@ -40,4 +43,5 @@ The tool uses OAuth tokens stored in `~/.garminconnect` directory for authentica
 ## Key Dependencies
 
 - garminconnect==0.2.28 (Garmin Connect API wrapper)
-- Python 3.13+ with virtual environment in .venv/
+- black (code formatter)
+- Python 3.13+ (managed by uv)
